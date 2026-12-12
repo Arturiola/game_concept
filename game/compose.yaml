@@ -1,0 +1,26 @@
+services:
+  app:
+    build: .
+    environment:
+      ORIGIN: https://${DOMAIN:?Set DOMAIN in .env}
+    volumes:
+      - party:/data
+    restart: unless-stopped
+  gateway:
+    image: caddy:2
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+volumes:
+  party:
+  certificates:
+  config:
